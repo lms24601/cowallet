@@ -1,0 +1,38 @@
+import axios, { type AxiosInstance } from "axios";
+
+export interface HttpOptions {
+  baseURL: string;
+  getToken?: () => string | null;
+}
+
+export interface MixinError {
+  code: number;
+  description: string;
+  status?: number;
+  extra?: unknown;
+}
+
+export function createHttpClient(opts: HttpOptions): AxiosInstance {
+  const instance = axios.create({
+    baseURL: opts.baseURL,
+    timeout: 30_000,
+  });
+
+  instance.interceptors.request.use((config) => {
+    const token = opts.getToken?.();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  });
+
+  instance.interceptors.response.use((response) => {
+    const body = response.data;
+    if (body?.error) {
+      return Promise.reject(body.error as MixinError);
+    }
+    return body?.data ?? body;
+  });
+
+  return instance;
+}
