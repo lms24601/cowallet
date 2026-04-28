@@ -39,20 +39,21 @@ Visit https://cowallet.fox.one/
 ## How to Build
 
 ```bash
-# install dependencies
-$ yarn
+# requires Node 20+
+npm install
 
-# load env, see https://github.com/fox-one/cowallet/blob/master/src/.env.example
-# change the file to .env modify the API_BASE and CLIENT_ID
-$ source src/.env
+# copy and edit env (CLIENT_ID + OAUTH_URL)
+cp .env.example .env
 
-# serve with hot reload at localhost:3000
-$ yarn dev
+# dev server on http://localhost:3000
+npm run dev
 
-# build for production and launch server
-$ yarn build
-$ yarn start
+# production build
+npm run build
 
-# generate static project
-$ yarn generate
+# preview production build locally
+npm run preview
+
+# tests
+npm test
 ```
