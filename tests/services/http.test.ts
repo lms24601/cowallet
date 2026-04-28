@@ -49,4 +49,40 @@ describe("createHttpClient", () => {
       } as any),
     ).rejects.toMatchObject({ code: 401, description: "unauthorized" });
   });
+
+  it("returns null when response is `{ data: null }` (intentional null payload)", async () => {
+    const client = createHttpClient({ baseURL: "https://example.test" });
+    const handler = client.interceptors.response.handlers![0]!.fulfilled;
+    const result = await handler({ data: { data: null } } as any);
+    expect(result).toBeNull();
+  });
+
+  it("returns the body unchanged when response has no envelope", async () => {
+    const client = createHttpClient({ baseURL: "https://example.test" });
+    const handler = client.interceptors.response.handlers![0]!.fulfilled;
+    const result = await handler({ data: "raw string body" } as any);
+    expect(result).toBe("raw string body");
+  });
+
+  it("normalizes axios network errors into MixinError shape", async () => {
+    const client = createHttpClient({ baseURL: "https://example.test" });
+    const onRejected = client.interceptors.response.handlers![0]!.rejected!;
+    await expect(
+      onRejected({
+        message: "Network Error",
+        response: undefined,
+      }),
+    ).rejects.toMatchObject({ code: 0, description: "Network Error" });
+  });
+
+  it("normalizes axios HTTP errors with envelope into MixinError", async () => {
+    const client = createHttpClient({ baseURL: "https://example.test" });
+    const onRejected = client.interceptors.response.handlers![0]!.rejected!;
+    await expect(
+      onRejected({
+        message: "Request failed",
+        response: { status: 500, data: { error: { code: 50001, description: "boom" } } },
+      }),
+    ).rejects.toMatchObject({ code: 50001, description: "boom" });
+  });
 });
