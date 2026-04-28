@@ -20,7 +20,7 @@
       "@/*": ["src/*"],
       "~/*": ["src/*"]
     },
-    "types": ["vuetify", "vite/client"]
+    "types": ["vuetify", "vite/client", "pinia-plugin-persistedstate"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "tests/**/*.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
