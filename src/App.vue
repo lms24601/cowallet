@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useTheme } from "vuetify";
 import { useAppStore } from "@/stores/app";
 
@@ -8,10 +8,11 @@ const theme = useTheme();
 
 const currentTheme = computed(() => app.theme);
 
+// Single source of truth: store drives Vuetify. Runs immediately to sync persisted value on mount.
+watch(currentTheme, (v) => { theme.global.name.value = v; }, { immediate: true });
+
 function toggleTheme() {
-  const next = currentTheme.value === "light" ? "dark" : "light";
-  app.setTheme(next);
-  theme.global.name.value = next;
+  app.setTheme(currentTheme.value === "light" ? "dark" : "light");
 }
 </script>
 

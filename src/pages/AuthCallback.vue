@@ -20,6 +20,11 @@ function readCode(): string | null {
 }
 
 onMounted(async () => {
+  // If already logged in (e.g. reload after successful exchange), go home
+  if (auth.isLogged) {
+    router.replace({ name: "home" });
+    return;
+  }
   const code = readCode();
   if (!code) {
     errorMsg.value = "Missing OAuth code";
@@ -29,6 +34,8 @@ onMounted(async () => {
     const resp = await api.oauth.token({ code, client_id: CLIENT_ID });
     auth.setToken(resp.access_token);
     await auth.loadMe(api);
+    // Clear consumed code from URL so reload doesn't re-use it
+    window.history.replaceState({}, "", window.location.origin + window.location.pathname + "#/");
     router.replace({ name: "home" });
   } catch (e: any) {
     errorMsg.value = e?.description ?? "Login failed";

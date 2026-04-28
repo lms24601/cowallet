@@ -12,6 +12,8 @@ import { useAppStore } from "@/stores/app";
 import { API_BASE, OAUTH_URL } from "@/constants";
 
 function bridgeOAuthCode() {
+  // Skip if user is already mid-flow on the auth route (preserve hash code)
+  if (window.location.hash.startsWith("#/auth")) return;
   const search = new URLSearchParams(window.location.search);
   const code = search.get("code");
   if (!code) return;
@@ -42,7 +44,13 @@ async function bootstrap() {
 
   app.provide("api", api);
   app.use(createAppVuetify());
-  app.use(createAppI18n(appStore.locale ?? detectLocale()));
+  // First-run locale detection: if persistedstate hasn't restored a stored locale,
+  // localStorage will not contain "app". Detect from browser instead.
+  const persistedApp = localStorage.getItem("app");
+  if (!persistedApp) {
+    appStore.setLocale(detectLocale());
+  }
+  app.use(createAppI18n(appStore.locale));
   app.use(createAppRouter());
 
   app.mount("#app");
